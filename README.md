@@ -5,6 +5,10 @@
 เว็บแอป Full Stack สำหรับจองห้องประชุมในองค์กร พนักงานดูเวลาว่างของแต่ละห้องและจองได้เอง
 ระบบตรวจเวลาทับซ้อนที่ฝั่งเซิร์ฟเวอร์ ส่วนผู้ดูแลระบบจัดการห้องและดูการจองทั้งหมดได้
 
+**เดโม:** https://meeting-room-two-orpin.vercel.app (ใช้บัญชีทดลองในหัวข้อ [วิธีติดตั้งและรัน](#วิธีติดตั้งและรัน))
+
+> เดโมบน Vercel เก็บข้อมูลในหน่วยความจำของ serverless function ข้อมูลการจองจะรีเซ็ตเป็นค่าตั้งต้นเป็นระยะ
+
 ![หน้าจองห้อง แสดงตารางเวลาว่างของห้อง](docs/screenshots/03-booking-success.png)
 
 ## ทำอะไรได้บ้าง
@@ -100,6 +104,9 @@ npm start            # รันแบบ production: Express เสิร์ฟ
 ```
 
 ก่อนรันแบบ production ให้คัดลอก `server/.env.example` เป็น `server/.env` แล้วตั้ง `JWT_SECRET`
+
+**Deploy บน Vercel:** ใช้ `vercel.json` ที่ build หน้าเว็บจาก `client/` และรัน Express เป็น serverless function ที่ `api/index.js`
+ควรตั้ง Environment Variable `JWT_SECRET` ในหน้า Project Settings ของ Vercel ด้วย
 
 ## REST API
 
