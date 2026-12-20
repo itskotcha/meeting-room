@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "RoomWise ระบบจองห้องประชุม (React + Express + SQLite)",
+  "type": "module",
   "workspaces": [
     "client",
     "server"
