@@ -1,28 +1,44 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { api, tokenStore } from '../lib/api';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(() => Boolean(tokenStore.get()));
 
-  const login = (username, password) => {
-    // จำลองการเช็ค Username/Password
-    if ((username === 'admin' || username === 'user') && password === '1234') {
-      setUser({ username, role: username === 'admin' ? 'Admin' : 'Staff' });
-      return true;
-    }
-    return false;
-  };
-
-  const logout = () => {
+  const logout = useCallback(() => {
+    tokenStore.clear();
     setUser(null);
+  }, []);
+
+  // ถ้ามี token เก่าใน localStorage ให้ถามเซิร์ฟเวอร์ว่ายังใช้ได้ไหม
+  useEffect(() => {
+    if (!tokenStore.get()) return;
+    api('/auth/me')
+      .then((data) => setUser(data.user))
+      .catch(() => tokenStore.clear())
+      .finally(() => setChecking(false));
+  }, []);
+
+  // token หมดอายุระหว่างใช้งาน → ออกจากระบบอัตโนมัติ
+  useEffect(() => {
+    window.addEventListener('auth:expired', logout);
+    return () => window.removeEventListener('auth:expired', logout);
+  }, [logout]);
+
+  const login = async (username, password) => {
+    const data = await api('/auth/login', { method: 'POST', body: { username, password } });
+    tokenStore.set(data.token);
+    setUser(data.user);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, checking, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
